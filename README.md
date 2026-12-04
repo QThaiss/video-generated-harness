@@ -62,6 +62,9 @@ node harness.js --resume
 
 # Bỏ qua script cache (MD5) để AI viết kịch bản mới
 node harness.js --force "3 sự thật thú vị về bộ não con người"
+
+# Chế độ demo nhanh (bỏ qua sinh ảnh AI chậm, tải thẳng ảnh stock Openverse/Wikimedia)
+node harness.js --fast --force "3 sự thật thú vị về bộ não con người"
 ```
 
 ---
@@ -76,7 +79,7 @@ harness/
 ├── guards/verify.js          # verifyScript, verifyImage (sharp), SHA-256
 ├── tools/
 │   ├── llm_cli.js            # Gemini CLI (cwd cô lập + MD5 cache + retry)
-│   ├── image_tool.js         # Pollinations (flux/turbo) + Wikimedia fallback
+│   ├── image_tool.js         # Cloudflare AI / Pollinations / AI Horde + Openverse/Wikimedia
 │   └── check_harness.js      # CLI kiểm định độc lập (Exit 0/1/2)
 ├── ui/index.html             # Local Web UI SPA (Tailwind CDN + SSE)
 ├── server.js                 # Express API & SSE backend (port 3456)
@@ -84,3 +87,17 @@ harness/
 ├── start.bat / start.sh      # Script khởi chạy 1-click
 └── src/                      # Remotion composition (1080x1920, 30fps)
 ```
+
+---
+
+## 5. Công dụng từng công cụ & module
+
+| Công cụ / Module | Công dụng trong dự án |
+| :--- | :--- |
+| **LLM (`pipeline.js` / `tools/llm_cli.js`)** | Viết kịch bản JSON theo luật `< 120` từ (`specs/video_rules.md`), tự fallback qua 9Router / Gemini API / Gemini CLI / `fallback_script.json` và cache MD5 (`script_cache.json`). |
+| **`edge-tts` + Google TTS & `ffprobe`** | Đọc thuyết minh tiếng Việt giữ cố định 1 giọng (`--rate=+15%`), tự fallback sang Google TTS nếu `edge-tts` lỗi, và dùng `ffprobe` đo đúng độ dài từng câu. |
+| **`tools/image_tool.js`** | Tìm/tạo ảnh theo từng cảnh (Cloudflare AI, Pollinations, AI Horde, Openverse, Wikimedia); hỗ trợ `--fast` để tải thẳng ảnh stock khi cần demo nhanh. |
+| **`sharp` & `guards/verify.js`** | Crop/resize ảnh chuẩn dọc `1080x1920`, kiểm định chất lượng ảnh (`colorStdDev`), kiểm tra kịch bản và đối chiếu SHA-256 (`acceptance_ledger.json`). |
+| **Remotion (`src/Root.tsx`, `src/VideoTemplate.tsx`)** | Dựng video MP4 bằng React (`1080x1920`, `30` FPS), gắn hiệu ứng Ken Burns, phụ đề và ghép voiceover + nhạc nền (`bgm.mp3`). |
+| **Express + SSE (`server.js`, `ui/index.html`)** | Chạy Local Web UI (`http://localhost:3456`), stream log real-time (SSE), hỗ trợ sửa chữ / thay ảnh thủ công (`--checkpoint` / `--resume`). |
+| **`tools/check_harness.js`** | Kiểm định độc lập môi trường và sổ cái nghiệm thu trước khi xuất video (`npm run check`). |
