@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AutoVideoScript",
+  "type": "object",
+  "required": ["scenes"],
+  "additionalProperties": false,
+  "properties": {
+    "title": { "type": "string" },
+    "scenes": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["displayText", "ttsText", "imagePrompt"],
+        "additionalProperties": false,
+        "properties": {
+          "displayText": { "type": "string", "minLength": 10 },
+          "ttsText": { "type": "string", "minLength": 10 },
+          "imagePrompt": { "type": "string", "minLength": 10 }
+        }
+      }
+    }
+  }
+}

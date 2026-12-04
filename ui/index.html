@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Harness Studio — Zero-Touch 9:16</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          transitionTimingFunction: {
+            spring: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --canvas: #09090b;
+      --shell: rgba(255, 255, 255, 0.025);
+      --core: #111114;
+      --core-elevated: #16161b;
+      --hairline: rgba(255, 255, 255, 0.07);
+      --accent: #e5a93b;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--canvas);
+      background-image:
+        radial-gradient(ellipse 65% 45% at 15% -5%, rgba(229, 169, 59, 0.07), transparent 60%),
+        radial-gradient(ellipse 45% 40% at 90% 5%, rgba(255, 255, 255, 0.025), transparent 55%);
+      color: #f4f4f5;
+      font-feature-settings: "cv02", "cv03", "cv04";
+    }
+
+    /* Subtle tactile grain overlay locked to viewport */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0.026;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Double-Bezel machined container */
+    .bezel-shell {
+      padding: 6px;
+      border-radius: 22px;
+      background: var(--shell);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.9);
+    }
+    .bezel-core {
+      border-radius: 16px;
+      background: var(--core);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: panelEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tab-pane.active { display: block; }
+    @keyframes panelEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tactile toggle switch */
+    .toggle-track {
+      width: 36px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #27272a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+    }
+    .toggle-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #a1a1aa;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms;
+    }
+    input:checked + .toggle-track {
+      background: rgba(229, 169, 59, 0.28);
+      border-color: rgba(229, 169, 59, 0.65);
+    }
+    input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(16px);
+      background: #e5a93b;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+  </style>
+</head>
+<body class="min-h-[100dvh] flex flex-col antialiased selection:bg-amber-400/25 selection:text-amber-200">
+  <div class="grain-overlay"></div>
+
+  <!-- Floating Island Navigation -->
+  <header class="sticky top-0 z-30 pt-4 pb-2 px-4 sm:px-6 pointer-events-none">
+    <div class="max-w-[1360px] mx-auto pointer-events-auto rounded-2xl lg:rounded-full bg-[#111114]/85 backdrop-blur-xl border border-white/[0.08] shadow-[0_12px_36px_-12px_rgba(0,0,0,0.85)] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 pl-1">
+        <div class="w-8 h-8 rounded-full bg-amber-400/10 border border-amber-400/35 flex items-center justify-center text-amber-300">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="2" width="12" height="20" rx="3" />
+            <path d="M10 10l4 2.5-4 2.5V10z" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold tracking-tight text-zinc-100">Video Harness</span>
+            <span class="hidden md:inline-block text-[11px] font-mono text-zinc-500">9:16 Studio</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Segmented Pill Tabs -->
+      <nav aria-label="Điều hướng chính" class="flex items-center gap-1 p-1 rounded-full bg-zinc-950/90 border border-white/[0.06] overflow-x-auto max-w-full">
+        <button data-tab="tab-onboarding" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-zinc-200 whitespace-nowrap transition-all duration-300 ease-spring">
+          Kiểm tra
+        </button>
+        <button data-tab="tab-studio" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-zinc-200 whitespace-nowrap transition-all duration-300 ease-spring">
+          Studio tạo video
+        </button>
+        <button data-tab="tab-ledger" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-zinc-200 whitespace-nowrap transition-all duration-300 ease-spring flex items-center gap-1.5">
+          <span>Nghiệm thu</span>
+          <span id="nav-ledger-count" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-mono tabular bg-zinc-800 text-zinc-300">0</span>
+        </button>
+        <button data-tab="tab-specs" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-zinc-200 whitespace-nowrap transition-all duration-300 ease-spring">
+          Cấu hình
+        </button>
+      </nav>
+
+      <!-- Live System Pill + Refresh -->
+      <div class="flex items-center gap-2 pr-0.5">
+        <div id="global-status-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-950 border border-white/[0.06] text-zinc-300">
+          <span id="global-status-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+          <span id="global-status-text" class="tabular">Đang kiểm tra...</span>
+        </div>
+        <button onclick="refreshAll()" title="Làm mới dữ liệu" class="w-8 h-8 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/[0.07] flex items-center justify-center text-zinc-400 hover:text-zinc-100 active:scale-95 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 pt-5 pb-14">
+
+    <!-- TAB 1: ONBOARDING & DIAGNOSTICS -->
+    <section id="tab-onboarding" class="tab-pane">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono tracking-wider text-amber-300/90 bg-amber-400/10 border border-amber-400/20 mb-2">
+            Static Health Check
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-zinc-100">
+            Kiểm tra công cụ &amp; cài đặt ban đầu
+          </h1>
+          <p class="text-sm text-zinc-400 mt-1 max-w-2xl">
+            Kiểm định môi trường tương đương <code class="font-mono text-xs text-zinc-300">node tools/check_harness.js</code> trên máy trạm trước khi dựng video.
+          </p>
+        </div>
+
+        <button onclick="loadHealth(true)" class="group inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 active:scale-[0.98] transition-all duration-300 ease-spring">
+          <span>Kiểm tra lại hệ thống</span>
+          <span class="w-7 h-7 rounded-full bg-zinc-950/15 flex items-center justify-center group-hover:rotate-45 transition-transform duration-300 ease-spring">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </span>
+        </button>
+      </div>
+
+      <div id="tools-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 3-Step Gemini Guide -->
+        <div class="lg:col-span-7 bezel-shell">
+          <div class="bezel-core p-6 h-full">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <h2 class="text-base font-semibold tracking-tight text-zinc-100">Đăng nhập Gemini CLI trong 3 bước</h2>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                Miễn phí qua Google
+              </span>
+            </div>
+
+            <ol class="space-y-3">
+              <li class="flex gap-3.5 p-4 rounded-xl bg-zinc-950/70 border border-white/[0.05]">
+                <span class="w-6 h-6 shrink-0 rounded-full bg-amber-400/15 text-amber-300 font-mono text-xs font-semibold flex items-center justify-center tabular">1</span>
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-medium text-zinc-100">Cài đặt Gemini CLI toàn cục</p>
+                  <div class="mt-2 flex items-center justify-between gap-2 bg-zinc-900/90 px-3 py-2 rounded-lg border border-white/[0.05] font-mono text-xs text-zinc-200">
+                    <span class="truncate">npm install -g @google/gemini-cli</span>
+                    <button onclick="copyText('npm install -g @google/gemini-cli', this)" class="px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[11px] text-amber-300 shrink-0 transition">Copy</button>
+                  </div>
+                </div>
+              </li>
+              <li class="flex gap-3.5 p-4 rounded-xl bg-zinc-950/70 border border-white/[0.05]">
+                <span class="w-6 h-6 shrink-0 rounded-full bg-amber-400/15 text-amber-300 font-mono text-xs font-semibold flex items-center justify-center tabular">2</span>
+                <div class="flex-1">
+                  <p class="text-sm font-medium text-zinc-100">Mở Terminal và chọn Login with Google</p>
+                  <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+                    Chạy lệnh <code class="font-mono text-zinc-200">gemini</code> ở cửa sổ dòng lệnh và xác nhận đăng nhập Google trên trình duyệt.
+                  </p>
+                </div>
+              </li>
+              <li class="flex gap-3.5 p-4 rounded-xl bg-zinc-950/70 border border-white/[0.05]">
+                <span class="w-6 h-6 shrink-0 rounded-full bg-amber-400/15 text-amber-300 font-mono text-xs font-semibold flex items-center justify-center tabular">3</span>
+                <div class="flex-1">
+                  <p class="text-sm font-medium text-zinc-100">Chuyển sang Studio để dựng video</p>
+                  <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+                    Hệ thống tự dùng ảnh miễn phí qua AI Horde, Openverse &amp; Wikimedia không cần API key. Có thể cấu hình thêm router/Cloudflare trong <code class="font-mono text-zinc-200">.env</code>.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Telemetry Output -->
+        <div class="lg:col-span-5 bezel-shell">
+          <div class="bezel-core p-6 h-full flex flex-col justify-between">
+            <div>
+              <h2 class="text-base font-semibold tracking-tight text-zinc-100 mb-4">Báo cáo kiểm định CLI</h2>
+              <div id="health-detail-box" class="p-4 rounded-xl bg-zinc-950 border border-white/[0.05] font-mono text-xs space-y-2.5 text-zinc-300">
+                Đang tải dữ liệu kiểm định...
+              </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-white/[0.06] space-y-1.5 text-xs text-zinc-400">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span><code class="font-mono text-zinc-200">Exit 0</code> — Đủ công cụ và Sổ cái nghiệm thu đạt <code class="font-mono text-emerald-300">ACCEPTED</code></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                <span><code class="font-mono text-zinc-200">Exit 2</code> — Đủ công cụ, chờ lượt dựng đầu tiên (<code class="font-mono text-amber-300">UNVERIFIED</code>)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                <span><code class="font-mono text-zinc-200">Exit 1</code> — Thiếu công cụ nền tảng trên PATH hoặc file lõi</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VIDEO STUDIO -->
+    <section id="tab-studio" class="tab-pane">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Workbench (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <div class="bezel-shell">
+            <div class="bezel-core p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                  <h1 class="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-zinc-100">Điều phối dựng video</h1>
+                  <p class="text-xs text-zinc-400 mt-0.5">Biên kịch tự động, đọc tiếng Việt, tải ảnh 9:16 và xuất MP4 bằng Remotion.</p>
+                </div>
+                <span id="run-state-badge" class="hidden inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
+                  Đang xử lý
+                </span>
+              </div>
+
+              <!-- Topic Prompt Input -->
+              <div class="relative">
+                <label for="topic-input" class="block text-xs font-medium text-zinc-400 mb-1.5">Chủ đề video</label>
+                <input
+                  id="topic-input"
+                  type="text"
+                  placeholder="Ví dụ: 3 sự thật thú vị về bộ não con người"
+                  value="3 sự thật thú vị về bộ não con người"
+                  class="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-white/[0.08] focus:border-amber-400/60 focus:ring-2 focus:ring-amber-400/15 focus:outline-none text-sm text-zinc-100 placeholder:text-zinc-600 transition"
+                />
+              </div>
+
+              <!-- Quick Presets -->
+              <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                <span class="text-[11px] text-zinc-500 mr-1">Gợi ý nhanh:</span>
+                <button type="button" onclick="setTopic('3 sự thật thú vị về bộ não con người')" class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-white/[0.06] transition">3 sự thật bộ não</button>
+                <button type="button" onclick="setTopic('4 dấu hiệu cơ thể thiếu nước trầm trọng')" class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-white/[0.06] transition">4 dấu hiệu thiếu nước</button>
+                <button type="button" onclick="setTopic('3 thói quen buổi sáng giúp ngủ ngon hơn')" class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-white/[0.06] transition">3 thói quen ngủ ngon</button>
+              </div>
+
+              <!-- Switches -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+                <label class="flex items-start justify-between gap-2.5 p-3.5 rounded-xl bg-zinc-950/75 border border-white/[0.05] hover:border-white/[0.1] cursor-pointer transition">
+                  <div>
+                    <span class="block text-xs font-semibold text-zinc-100">Demo siêu tốc (--fast)</span>
+                    <span class="block text-[11px] text-zinc-500 mt-0.5 leading-snug">Bỏ qua hàng đợi chậm, tải ảnh ~2s cho tất cả cảnh.</span>
+                  </div>
+                  <input id="opt-fast" type="checkbox" checked class="sr-only" />
+                  <span class="toggle-track mt-0.5"><span class="toggle-thumb"></span></span>
+                </label>
+
+                <label class="flex items-start justify-between gap-2.5 p-3.5 rounded-xl bg-zinc-950/75 border border-white/[0.05] hover:border-white/[0.1] cursor-pointer transition">
+                  <div>
+                    <span class="block text-xs font-semibold text-zinc-100">Checkpoint (--checkpoint)</span>
+                    <span class="block text-[11px] text-zinc-500 mt-0.5 leading-snug">Dừng để duyệt &amp; sửa tay từng cảnh trước render.</span>
+                  </div>
+                  <input id="opt-checkpoint" type="checkbox" class="sr-only" />
+                  <span class="toggle-track mt-0.5"><span class="toggle-thumb"></span></span>
+                </label>
+
+                <label class="flex items-start justify-between gap-2.5 p-3.5 rounded-xl bg-zinc-950/75 border border-white/[0.05] hover:border-white/[0.1] cursor-pointer transition">
+                  <div>
+                    <span class="block text-xs font-semibold text-zinc-100">Kịch bản mới (--force)</span>
+                    <span class="block text-[11px] text-zinc-500 mt-0.5 leading-snug">Bỏ qua MD5 cache để AI viết lại từ đầu.</span>
+                  </div>
+                  <input id="opt-force" type="checkbox" class="sr-only" />
+                  <span class="toggle-track mt-0.5"><span class="toggle-thumb"></span></span>
+                </label>
+              </div>
+
+              <!-- Action Row -->
+              <div class="flex flex-wrap items-center gap-3 mt-5">
+                <button id="btn-run" onclick="startRun()" class="group inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full text-sm font-semibold bg-amber-400 hover:bg-amber-300 disabled:opacity-45 disabled:cursor-not-allowed text-zinc-950 active:scale-[0.98] transition-all duration-300 ease-spring">
+                  <span>Bắt đầu dựng video</span>
+                  <span class="w-8 h-8 rounded-full bg-zinc-950/15 flex items-center justify-center group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300 ease-spring">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                  </span>
+                </button>
+
+                <button id="btn-resume-studio" onclick="startResume()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 disabled:opacity-35 disabled:cursor-not-allowed text-emerald-300 border border-emerald-500/25 active:scale-[0.98] transition">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span>Tiếp tục render (--resume)</span>
+                </button>
+              </div>
+
+              <!-- Checkpoint Banner -->
+              <div id="checkpoint-callout" class="hidden mt-4 p-3.5 rounded-xl bg-amber-400/10 border border-amber-400/25 flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs text-amber-200">Đã lưu checkpoint trong <code class="font-mono">./public/temp</code>. Bạn có thể duyệt từng cảnh trước khi render.</span>
+                <button onclick="switchTab('tab-ledger')" class="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold transition">
+                  Mở bảng nghiệm thu
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Pipeline Stages + SSE Console -->
+          <div class="bezel-shell">
+            <div class="bezel-core overflow-hidden">
+              <!-- Live 4-Stage Pipeline Indicator -->
+              <div class="px-4 py-3 bg-zinc-950/80 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 flex-wrap" id="pipeline-stages">
+                  <span data-stage="script" class="stage-chip px-2.5 py-1 rounded-full text-[11px] font-mono bg-zinc-900 text-zinc-500 border border-white/[0.05]">1. Biên kịch</span>
+                  <span data-stage="tts" class="stage-chip px-2.5 py-1 rounded-full text-[11px] font-mono bg-zinc-900 text-zinc-500 border border-white/[0.05]">2. Giọng đọc</span>
+                  <span data-stage="image" class="stage-chip px-2.5 py-1 rounded-full text-[11px] font-mono bg-zinc-900 text-zinc-500 border border-white/[0.05]">3. Hình ảnh</span>
+                  <span data-stage="render" class="stage-chip px-2.5 py-1 rounded-full text-[11px] font-mono bg-zinc-900 text-zinc-500 border border-white/[0.05]">4. Render MP4</span>
+                </div>
+                <button onclick="clearLogs()" class="text-[11px] font-mono text-zinc-500 hover:text-zinc-200 transition">Xoá log</button>
+              </div>
+
+              <div id="sse-terminal" class="h-80 overflow-y-auto p-4 bg-[#09090b] font-mono text-xs leading-relaxed space-y-1 text-zinc-400">
+                <div class="text-zinc-600">Sẵn sàng nhận lệnh. Nhấn "Bắt đầu dựng video" để xem log trực tiếp...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Screening Stage (5 cols) -->
+        <div class="lg:col-span-5 bezel-shell">
+          <div class="bezel-core p-5 sm:p-6 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-base font-semibold tracking-tight text-zinc-100">Xem trước thành phẩm</h2>
+                <p id="active-video-name" class="text-[11px] font-mono text-zinc-500 mt-0.5 truncate max-w-[260px]">Chưa chọn video</p>
+              </div>
+              <button onclick="loadVideos()" class="text-xs font-medium text-amber-300 hover:text-amber-200 transition">Quét ./out</button>
+            </div>
+
+            <!-- Phone Frame Preview -->
+            <div class="mx-auto w-full max-w-[280px] p-1.5 rounded-[26px] bg-zinc-900/90 border border-white/[0.08] shadow-2xl">
+              <div class="aspect-[9/16] rounded-[20px] overflow-hidden bg-black flex items-center justify-center relative">
+                <video id="video-player" controls playsinline class="w-full h-full object-contain hidden"></video>
+                <div id="video-empty" class="p-6 text-center space-y-2">
+                  <div class="w-10 h-10 mx-auto rounded-full bg-zinc-900 border border-white/[0.06] flex items-center justify-center text-zinc-500">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  </div>
+                  <p class="text-xs text-zinc-500 leading-relaxed">
+                    Chưa có tệp <code class="font-mono text-zinc-400">.mp4</code> trong thư mục <code class="font-mono text-zinc-400">./out</code>.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Output Library -->
+            <div class="mt-5 pt-4 border-t border-white/[0.06]">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-medium text-zinc-400">Thư viện video đã xuất</span>
+                <span id="videos-count" class="text-[11px] font-mono tabular text-zinc-500">0 tệp</span>
+              </div>
+              <div id="videos-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ACCEPTANCE LEDGER & MANUAL OVERRIDE -->
+    <section id="tab-ledger" class="tab-pane">
+      <div class="bezel-shell mb-6">
+        <div class="bezel-core p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="text-xl sm:text-2xl font-bold tracking-[-0.025em] text-zinc-100">Bảng nghiệm thu từng phân cảnh</h1>
+              <span id="ledger-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-zinc-800 text-zinc-300 border border-white/[0.07]">UNVERIFIED</span>
+            </div>
+            <p id="ledger-topic-label" class="text-xs text-zinc-400 mt-1">Đang đọc state/acceptance_ledger.json...</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="loadLedger()" class="px-4 py-2 rounded-full text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-white/[0.07] transition">
+              Tải lại sổ cái
+            </button>
+            <button id="btn-resume-ledger" onclick="startResume(true)" class="group inline-flex items-center gap-2.5 pl-4 pr-2 py-1.5 rounded-full text-xs font-semibold bg-amber-400 hover:bg-amber-300 disabled:opacity-35 disabled:cursor-not-allowed text-zinc-950 transition-all duration-300 ease-spring">
+              <span>Tiếp tục render (--resume)</span>
+              <span class="w-6 h-6 rounded-full bg-zinc-950/15 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ledger-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- TAB 4: SPECS & CONFIG -->
+    <section id="tab-specs" class="tab-pane">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono text-amber-300/90 bg-amber-400/10 border border-amber-400/20 mb-2">
+            specs/
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-zinc-100">Luật biên kịch &amp; hợp đồng công việc</h1>
+          <p class="text-sm text-zinc-400 mt-1">Điều chỉnh quy tắc token, chọn model LLM ưu tiên và giọng đọc Edge-TTS.</p>
+        </div>
+        <button onclick="saveSpecs()" class="group inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-zinc-950 active:scale-[0.98] transition-all duration-300 ease-spring">
+          <span>Lưu cấu hình</span>
+          <span class="w-7 h-7 rounded-full bg-zinc-950/15 flex items-center justify-center">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 bezel-shell">
+          <div class="bezel-core p-6 h-full flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold text-zinc-100 font-mono">specs/video_rules.md</h2>
+              <span id="rules-word-badge" class="tabular px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">0 / 120 từ</span>
+            </div>
+            <textarea id="spec-rules" rows="13" oninput="updateRulesWordCount()" class="w-full flex-1 p-4 rounded-xl bg-zinc-950 border border-white/[0.07] focus:border-amber-400/60 focus:outline-none font-mono text-xs leading-relaxed text-zinc-200"></textarea>
+            <p class="text-xs text-zinc-500 mt-2.5">Giữ dưới 120 từ để tiết kiệm tối đa input token mỗi lần gọi CLI.</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bezel-shell">
+          <div class="bezel-core p-6 space-y-4">
+            <h2 class="text-sm font-semibold text-zinc-100 font-mono">specs/work_contract.json</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1.5">Primary Model</label>
+                <select id="wc-primary" onchange="syncContractJsonFromForm()" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-white/[0.07] focus:border-amber-400/60 focus:outline-none text-xs font-mono text-zinc-100">
+                  <option value="ag/gemini-4-hydrogen">ag/gemini-4-hydrogen (9Router)</option>
+                  <option value="cx/gpt-6-luna">cx/gpt-6-luna (9Router)</option>
+                  <option value="gemini-3-flash-preview">gemini-3-flash-preview (Gemini API)</option>
+                  <option value="gemini-2.5-flash">gemini-2.5-flash (Gemini API)</option>
+                  <option value="deepseek/deepseek-v4.1-flash-1017-free">deepseek-v4.1-flash (Token Router)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1.5">Fallback Model (Retry)</label>
+                <select id="wc-fallback" onchange="syncContractJsonFromForm()" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-white/[0.07] focus:border-amber-400/60 focus:outline-none text-xs font-mono text-zinc-100">
+                  <option value="gemini-2.5-flash">gemini-2.5-flash (Gemini API)</option>
+                  <option value="gemini-3-flash-preview">gemini-3-flash-preview (Gemini API)</option>
+                  <option value="cx/gpt-6-luna">cx/gpt-6-luna (9Router)</option>
+                  <option value="ag/gemini-4-hydrogen">ag/gemini-4-hydrogen (9Router)</option>
+                  <option value="deepseek/deepseek-v4.1-flash-1017-free">deepseek-v4.1-flash (Token Router)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1.5">Giọng đọc &amp; Tốc độ Edge-TTS</label>
+                <div class="flex gap-2">
+                  <select id="wc-voice" onchange="syncContractJsonFromForm()" class="w-3/5 px-3 py-2.5 rounded-xl bg-zinc-950 border border-white/[0.07] focus:border-amber-400/60 focus:outline-none text-xs font-mono text-zinc-100">
+                    <option value="vi-VN-NamMinhNeural">Nam (NamMinh)</option>
+                    <option value="vi-VN-HoaiMyNeural">Nữ (HoaiMy)</option>
+                  </select>
+                  <select id="wc-rate" onchange="syncContractJsonFromForm()" class="w-2/5 px-2.5 py-2.5 rounded-xl bg-zinc-950 border border-white/[0.07] focus:border-amber-400/60 focus:outline-none text-xs font-mono text-zinc-100 tabular">
+                    <option value="+0%">+0% (Chậm)</option>
+                    <option value="+10%">+10% (Vừa)</option>
+                    <option value="+15%">+15% (Shorts)</option>
+                    <option value="+22%">+22% (Nhanh)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1.5">Min Color StdDev / Max Retries</label>
+                <div class="flex gap-2">
+                  <input id="wc-stdev" type="number" min="1" step="1" onchange="syncContractJsonFromForm()" class="w-1/2 px-3 py-2.5 rounded-xl bg-zinc-950 border border-white/[0.07] text-xs font-mono text-zinc-100 tabular" />
+                  <input id="wc-retries" type="number" min="1" max="10" onchange="syncContractJsonFromForm()" class="w-1/2 px-3 py-2.5 rounded-xl bg-zinc-950 border border-white/[0.07] text-xs font-mono text-zinc-100 tabular" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1.5">JSON hợp đồng (tự đồng bộ)</label>
+              <textarea id="wc-json" rows="9" class="w-full p-3.5 rounded-xl bg-zinc-950 border border-white/[0.07] focus:border-amber-400/60 focus:outline-none font-mono text-xs text-emerald-300 leading-relaxed"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick API Key & Image Setup (.env) -->
+      <div class="bezel-shell mt-5">
+        <div class="bezel-core p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-sm font-semibold text-zinc-100">Kết nối nhanh API &amp; Tạo ảnh miễn phí (.env)</h2>
+              <p class="text-xs text-zinc-400 mt-0.5">Để trống ô nếu muốn giữ nguyên giá trị đang có trong <code class="font-mono text-zinc-300">.env</code>.</p>
+            </div>
+            <button onclick="saveEnvKeys()" class="px-4 py-2 rounded-full text-xs font-semibold bg-zinc-900 hover:bg-amber-400 hover:text-zinc-950 text-amber-300 border border-white/[0.08] transition">
+              Lưu API Keys vào .env
+            </button>
+          </div>
+
+          <div id="env-status-pills" class="flex flex-wrap gap-2 mb-4 text-[11px] font-mono"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+            <div>
+              <label class="block text-zinc-400 mb-1">9Router API Key (localhost:20128)</label>
+              <input id="env-9router-key" type="password" placeholder="sk-..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-white/[0.07] text-zinc-100 font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Cloudflare Account ID (Free 10k/ngày)</label>
+              <input id="env-cf-id" type="text" placeholder="32 ký tự hex từ Workers AI" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-white/[0.07] text-zinc-100 font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Cloudflare Workers AI Token</label>
+              <input id="env-cf-token" type="password" placeholder="API Token có quyền Workers AI" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-white/[0.07] text-zinc-100 font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Gemini API Key (AI Studio)</label>
+              <input id="env-gemini-key" type="password" placeholder="AIza... hoặc AQ..." class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-white/[0.07] text-zinc-100 font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Pollinations Key (enter.pollinations.ai)</label>
+              <input id="env-poll-key" type="password" placeholder="Tùy chọn" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-white/[0.07] text-zinc-100 font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Local TTS Endpoint (VoiceStudio, tùy chọn)</label>
+              <input id="env-local-tts" type="text" placeholder="http://127.0.0.1:8000/v1/audio/speech" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-white/[0.07] text-zinc-100 font-mono text-xs" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-full text-xs font-medium shadow-2xl border backdrop-blur-md"></div>
+
+  <script>
+    let isRunning = false;
+    let currentContract = null;
+    let selectedVideoUrl = null;
+    let cachedVideos = [];
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full text-xs font-medium shadow-2xl border backdrop-blur-md ';
+      if (type === 'ok') el.className += 'bg-emerald-950/90 text-emerald-200 border-emerald-500/40';
+      else if (type === 'err') el.className += 'bg-rose-950/90 text-rose-200 border-rose-500/40';
+      else el.className += 'bg-zinc-900/95 text-amber-200 border-amber-400/35';
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.classList.remove('bg-zinc-800', 'text-zinc-100', 'shadow-sm');
+        b.classList.add('text-zinc-400');
+      });
+      document.getElementById(tabId)?.classList.add('active');
+      const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+      if (btn) {
+        btn.classList.remove('text-zinc-400');
+        btn.classList.add('bg-zinc-800', 'text-zinc-100', 'shadow-sm');
+      }
+      if (tabId === 'tab-ledger') loadLedger();
+      if (tabId === 'tab-specs') loadSpecs();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    async function copyText(text, btn) {
+      try {
+        await navigator.clipboard.writeText(text);
+        const old = btn.textContent;
+        btn.textContent = 'Đã copy';
+        setTimeout(() => (btn.textContent = old), 1400);
+      } catch (_) {
+        showToast('Trình duyệt không hỗ trợ copy tự động.', 'err');
+      }
+    }
+
+    function setTopic(val) {
+      document.getElementById('topic-input').value = val;
+    }
+
+    function resetStages() {
+      document.querySelectorAll('.stage-chip').forEach((el) => {
+        el.className = 'stage-chip px-2.5 py-1 rounded-full text-[11px] font-mono bg-zinc-900 text-zinc-500 border border-white/[0.05]';
+      });
+    }
+
+    function markStage(stage, state) {
+      const el = document.querySelector(`.stage-chip[data-stage="${stage}"]`);
+      if (!el) return;
+      if (state === 'active') {
+        el.className = 'stage-chip px-2.5 py-1 rounded-full text-[11px] font-mono bg-amber-400/15 text-amber-300 border border-amber-400/35';
+      } else if (state === 'done') {
+        el.className = 'stage-chip px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      }
+    }
+
+    function updateStageFromLog(text) {
+      const lower = String(text || '').toLowerCase();
+      if (lower.includes('[llm') || lower.includes('[script')) {
+        markStage('script', lower.includes('hit md5') || lower.includes('verified') || lower.includes('success') ? 'done' : 'active');
+      }
+      if (lower.includes('[tts]')) markStage('tts', 'active');
+      if (lower.includes('[image')) {
+        markStage('script', 'done');
+        markStage('tts', 'done');
+        markStage('image', 'active');
+      }
+      if (lower.includes('[scene ')) {
+        markStage('tts', 'done');
+        markStage('image', 'done');
+      }
+      if (lower.includes('[render]') || lower.includes('bundling')) {
+        markStage('script', 'done');
+        markStage('tts', 'done');
+        markStage('image', 'done');
+        markStage('render', 'active');
+      }
+      if (lower.includes('done!') || lower.includes('[checkpoint saved]')) {
+        markStage('script', 'done');
+        markStage('tts', 'done');
+        markStage('image', 'done');
+        if (lower.includes('done!')) markStage('render', 'done');
+      }
+    }
+
+    function appendLog(text, stream = 'stdout') {
+      const term = document.getElementById('sse-terminal');
+      const line = document.createElement('div');
+      line.textContent = text;
+      const lower = String(text).toLowerCase();
+      if (stream === 'stderr' || lower.includes('[error]') || lower.includes('failed')) {
+        line.className = 'text-rose-400';
+      } else if (lower.includes('done!') || lower.includes('verified') || lower.includes('[llm cache]')) {
+        line.className = 'text-emerald-400';
+      } else if (lower.includes('checkpoint') || lower.includes('manualoverride') || lower.includes('warn')) {
+        line.className = 'text-amber-300';
+      } else if (stream === 'system') {
+        line.className = 'text-zinc-200 font-semibold';
+      }
+      term.appendChild(line);
+      term.scrollTop = term.scrollHeight;
+      updateStageFromLog(text);
+    }
+
+    function clearLogs() {
+      document.getElementById('sse-terminal').innerHTML = '';
+      resetStages();
+    }
+
+    function setRunningUi(running) {
+      isRunning = running;
+      document.getElementById('btn-run').disabled = running;
+      document.getElementById('btn-resume-studio').disabled = running;
+      document.getElementById('btn-resume-ledger').disabled = running;
+      document.getElementById('run-state-badge').classList.toggle('hidden', !running);
+    }
+
+    async function streamPostSse(url, bodyPayload, onDone) {
+      setRunningUi(true);
+      clearLogs();
+      document.getElementById('checkpoint-callout').classList.add('hidden');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(bodyPayload || {}),
+        });
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+          appendLog(`[ERROR] ${errJson.error || res.statusText}`, 'stderr');
+          showToast(errJson.error || 'Khởi chạy thất bại', 'err');
+          return;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+        let doneData = null;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split(/\r?\n\r?\n/);
+          buffer = frames.pop() || '';
+          for (const frame of frames) {
+            const lines = frame.split(/\r?\n/);
+            let ev = 'message';
+            let dataStr = '';
+            for (const ln of lines) {
+              if (ln.startsWith('event:')) ev = ln.slice(6).trim();
+              else if (ln.startsWith('data:')) dataStr += ln.slice(5).trim();
+            }
+            if (!dataStr) continue;
+            const payload = JSON.parse(dataStr);
+            if (ev === 'log') appendLog(payload.text, payload.stream);
+            if (ev === 'done') doneData = payload;
+          }
+        }
+        if (onDone) await onDone(doneData || { code: 0 });
+      } catch (err) {
+        appendLog(`[ERROR] ${err.message}`, 'stderr');
+        showToast(err.message, 'err');
+      } finally {
+        setRunningUi(false);
+        await Promise.all([loadHealth(false), loadLedger(), loadVideos()]);
+      }
+    }
+
+    async function startRun() {
+      const topic = document.getElementById('topic-input').value.trim();
+      if (!topic) {
+        showToast('Vui lòng nhập chủ đề video.', 'err');
+        return;
+      }
+      const checkpoint = document.getElementById('opt-checkpoint').checked;
+      const force = document.getElementById('opt-force').checked;
+      const fast = document.getElementById('opt-fast').checked;
+      await streamPostSse('/api/run', { topic, checkpoint, force, fast }, (done) => {
+        if (done.code === 0) {
+          if (checkpoint) {
+            document.getElementById('checkpoint-callout').classList.remove('hidden');
+            showToast('Checkpoint sẵn sàng ở tab Nghiệm thu.', 'ok');
+          } else {
+            showToast('Render video hoàn tất.', 'ok');
+          }
+        } else {
+          showToast(`Tiến trình kết thúc với mã lỗi ${done.code}.`, 'err');
+        }
+      });
+    }
+
+    async function startResume(fromLedgerTab = false) {
+      if (fromLedgerTab) switchTab('tab-studio');
+      await streamPostSse('/api/resume', {}, (done) => {
+        if (done.code === 0) {
+          showToast('Đã render hoàn tất từ checkpoint.', 'ok');
+        } else {
+          showToast(`Resume kết thúc với mã lỗi ${done.code}.`, 'err');
+        }
+      });
+    }
+
+    function getToolIconSvg(id) {
+      const icons = {
+        node: '<path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"/>',
+        ffmpeg: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M10 9l5 3-5 3V9z"/>',
+        'edge-tts': '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
+        gemini: '<polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"/>',
+      };
+      return `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icons[id] || icons.node}</svg>`;
+    }
+
+    async function loadHealth(notify = false) {
+      const res = await fetch('/api/health');
+      const data = await res.json();
+      const { health, tools } = data;
+
+      const dot = document.getElementById('global-status-dot');
+      const txt = document.getElementById('global-status-text');
+      if (health.exitCode === 0) {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        txt.textContent = `ACCEPTED · ${health.sceneCount} cảnh`;
+      } else if (health.exitCode === 2) {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        txt.textContent = 'Công cụ OK · Chờ dựng';
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+        txt.textContent = 'Thiếu công cụ';
+      }
+
+      const grid = document.getElementById('tools-grid');
+      grid.innerHTML = tools.map((t) => {
+        const badgeCls = t.ok
+          ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
+          : 'bg-rose-500/10 text-rose-300 border-rose-500/25';
+        const dotCls = t.ok ? 'bg-emerald-400' : 'bg-rose-400';
+        return `
+          <div class="bezel-shell">
+            <div class="bezel-core p-4 h-full flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 text-zinc-200">
+                    <span class="w-7 h-7 rounded-lg bg-zinc-900 border border-white/[0.06] flex items-center justify-center text-zinc-400">
+                      ${getToolIconSvg(t.id)}
+                    </span>
+                    <span class="text-sm font-semibold">${t.name}</span>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono border ${badgeCls}">
+                    <span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span>
+                    ${t.ok ? 'OK' : 'Thiếu'}
+                  </span>
+                </div>
+                <p class="text-xs text-zinc-400 mt-3 font-mono">${t.detail}</p>
+              </div>
+              <div class="pt-3 border-t border-white/[0.05] flex items-center justify-between gap-2">
+                <code class="text-[11px] font-mono text-zinc-500 truncate">${t.installCmd}</code>
+                <button onclick='copyText(${JSON.stringify(t.installCmd)}, this)' class="shrink-0 px-2.5 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-white/[0.06] text-[11px] text-amber-300 transition">
+                  Copy lệnh
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('health-detail-box').innerHTML = `
+        <div class="flex justify-between"><span class="text-zinc-500">exitCode</span><span class="tabular ${health.exitCode === 0 ? 'text-emerald-400' : health.exitCode === 2 ? 'text-amber-300' : 'text-rose-400'}">${health.exitCode}</span></div>
+        <div class="flex justify-between"><span class="text-zinc-500">ledgerStatus</span><span class="text-zinc-100">${health.ledgerStatus}</span></div>
+        <div class="flex justify-between"><span class="text-zinc-500">contractValid</span><span class="text-zinc-100">${health.contractValid}</span></div>
+        <div class="pt-2 border-t border-white/[0.05] text-zinc-400 leading-relaxed whitespace-pre-wrap">${health.message}</div>
+      `;
+
+      if (notify) showToast('Đã cập nhật trạng thái hệ thống.', health.exitCode === 1 ? 'err' : 'ok');
+    }
+
+    async function loadLedger() {
+      const res = await fetch('/api/ledger');
+      const data = await res.json();
+      const badge = document.getElementById('ledger-status-badge');
+      const label = document.getElementById('ledger-topic-label');
+      const grid = document.getElementById('ledger-grid');
+      const navCount = document.getElementById('nav-ledger-count');
+
+      const resumeBtns = [document.getElementById('btn-resume-studio'), document.getElementById('btn-resume-ledger')];
+      resumeBtns.forEach((b) => {
+        if (b) b.disabled = isRunning || !data.exists || data.scenes.length === 0;
+      });
+
+      if (!data.exists || data.scenes.length === 0) {
+        navCount.classList.add('hidden');
+        badge.textContent = 'UNVERIFIED';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-400/15 text-amber-300 border border-amber-400/25';
+        label.textContent = 'Chưa có dữ liệu nghiệm thu. Chạy tab Studio tạo video (bật Checkpoint nếu muốn chỉnh từng cảnh).';
+        grid.innerHTML = `
+          <div class="col-span-full bezel-shell">
+            <div class="bezel-core p-12 text-center space-y-2">
+              <p class="text-sm font-medium text-zinc-200">Sổ cái nghiệm thu đang trống</p>
+              <p class="text-xs text-zinc-500">Chưa tìm thấy cảnh nào trong <code class="font-mono text-zinc-400">state/acceptance_ledger.json</code>.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      navCount.textContent = String(data.scenes.length);
+      navCount.classList.remove('hidden');
+
+      badge.textContent = data.status;
+      badge.className = data.status === 'ACCEPTED'
+        ? 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/25'
+        : 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-rose-500/15 text-rose-300 border border-rose-500/25';
+      label.textContent = `Chủ đề: "${data.topic}" · ${data.scenes.length} phân cảnh`;
+
+      grid.innerHTML = data.scenes.map((sc) => {
+        const shortHash = sc.ownershipHash ? sc.ownershipHash.slice(0, 10) : 'none';
+        const stdevBad = sc.colorStdDev <= 15;
+        return `
+          <article class="bezel-shell">
+            <div class="bezel-core p-4 h-full flex flex-col justify-between gap-3.5">
+              <div class="space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md bg-zinc-900 border border-white/[0.06] font-mono text-xs font-semibold text-zinc-100">${sc.id}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-mono ${sc.status === 'ACCEPTED' ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-300 border border-rose-500/20'}">${sc.status}</span>
+                    ${sc.manualOverride ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-400/15 text-amber-300 border border-amber-400/30">Manual override</span>' : ''}
+                  </div>
+                  <span title="SHA-256: ${sc.ownershipHash}" class="text-[10px] font-mono text-zinc-500 tabular">${shortHash}</span>
+                </div>
+
+                <div class="grid grid-cols-12 gap-3 items-start">
+                  <div class="col-span-5 aspect-[9/16] rounded-xl overflow-hidden bg-zinc-950 border border-white/[0.06]">
+                    ${sc.previewUrl
+                      ? `<img src="${sc.previewUrl}" alt="Ảnh xem trước ${sc.id}" class="w-full h-full object-cover" />`
+                      : `<div class="w-full h-full flex items-center justify-center text-[11px] text-zinc-600">Chưa có ảnh</div>`}
+                  </div>
+                  <div class="col-span-7 space-y-2.5 text-xs">
+                    <div class="p-2.5 rounded-xl bg-zinc-950 border border-white/[0.05] space-y-1.5 tabular font-mono text-[11px]">
+                      <div class="flex justify-between"><span class="text-zinc-500">colorStdDev</span><span class="${stdevBad ? 'text-rose-400' : 'text-emerald-400'}">${sc.colorStdDev}</span></div>
+                      <div class="flex justify-between"><span class="text-zinc-500">audio</span><span class="text-zinc-200">${sc.audioDurationSec}s (${sc.durationInFrames}f)</span></div>
+                      <div class="flex justify-between"><span class="text-zinc-500">size</span><span class="text-zinc-300">${Math.round((sc.imageBytes || 0) / 1024)} KB</span></div>
+                    </div>
+                    ${sc.audioUrl ? `<audio controls src="${sc.audioUrl}" class="w-full h-8 opacity-90"></audio>` : ''}
+                    <div>
+                      <label class="block text-[11px] text-zinc-400 mb-1">Thay ảnh (tự crop 9:16)</label>
+                      <input id="file-scene-${sc.index}" type="file" accept="image/*" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-full file:border file:border-white/[0.08] file:bg-zinc-900 file:text-amber-300 hover:file:bg-zinc-800 cursor-pointer" />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] text-zinc-400 mb-1">Phụ đề hiển thị (displayText)</label>
+                  <textarea id="disp-scene-${sc.index}" rows="2" class="w-full p-2.5 rounded-xl bg-zinc-950 border border-white/[0.06] focus:border-amber-400/50 focus:outline-none text-xs text-zinc-100 leading-relaxed">${escapeHtml(sc.displayText)}</textarea>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-zinc-400 mb-1">Lời đọc TTS (ttsText)</label>
+                  <textarea id="tts-scene-${sc.index}" rows="2" class="w-full p-2.5 rounded-xl bg-zinc-950 border border-white/[0.06] focus:border-amber-400/50 focus:outline-none text-xs text-zinc-300 leading-relaxed">${escapeHtml(sc.ttsText)}</textarea>
+                </div>
+              </div>
+
+              <button onclick="saveScene(${sc.index})" class="w-full py-2.5 rounded-full text-xs font-semibold bg-zinc-900 hover:bg-amber-400 hover:text-zinc-950 text-amber-300 border border-white/[0.08] active:scale-[0.98] transition-all duration-200">
+                Lưu thay đổi ${sc.id}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function saveScene(idx) {
+      const form = new FormData();
+      form.append('sceneIndex', String(idx));
+      form.append('displayText', document.getElementById(`disp-scene-${idx}`).value);
+      form.append('ttsText', document.getElementById(`tts-scene-${idx}`).value);
+      const fileEl = document.getElementById(`file-scene-${idx}`);
+      if (fileEl && fileEl.files && fileEl.files[0]) {
+        form.append('image', fileEl.files[0]);
+      }
+
+      const res = await fetch('/api/update-scene', { method: 'POST', body: form });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Không thể lưu thay đổi cảnh.', 'err');
+        return;
+      }
+      showToast(`Đã lưu scene_${idx + 1} (manualOverride: true).`, 'ok');
+      await loadLedger();
+    }
+
+    function renderVideosList() {
+      const list = document.getElementById('videos-list');
+      const countEl = document.getElementById('videos-count');
+      countEl.textContent = `${cachedVideos.length} tệp`;
+      if (cachedVideos.length === 0) {
+        list.innerHTML = '<div class="text-zinc-600 py-2">Chưa có video nào được render.</div>';
+        return;
+      }
+      list.innerHTML = cachedVideos.map((v) => {
+        const active = v.url === selectedVideoUrl;
+        const mb = (v.sizeBytes / (1024 * 1024)).toFixed(2);
+        return `
+          <button onclick='playVideo(${JSON.stringify(v.url)}, ${JSON.stringify(v.name)})' class="w-full text-left px-3 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${active ? 'bg-amber-400/10 border-amber-400/35 text-amber-200' : 'bg-zinc-950/70 border-white/[0.05] text-zinc-300 hover:border-white/[0.12]'}">
+            <span class="truncate font-mono text-[11px]">${v.name}</span>
+            <span class="shrink-0 tabular text-[11px] font-mono text-zinc-500">${mb} MB</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function loadVideos() {
+      const res = await fetch('/api/videos');
+      const data = await res.json();
+      cachedVideos = data.videos || [];
+      const player = document.getElementById('video-player');
+      const empty = document.getElementById('video-empty');
+
+      if (cachedVideos.length === 0) {
+        player.classList.add('hidden');
+        empty.classList.remove('hidden');
+        document.getElementById('active-video-name').textContent = 'Chưa có video';
+        renderVideosList();
+        return;
+      }
+
+      const currentMatch = cachedVideos.find((v) => v.url === selectedVideoUrl) || cachedVideos[0];
+      playVideo(currentMatch.url, currentMatch.name);
+    }
+
+    function playVideo(url, name = '') {
+      selectedVideoUrl = url;
+      const player = document.getElementById('video-player');
+      const empty = document.getElementById('video-empty');
+      if (player.getAttribute('src') !== url) {
+        player.setAttribute('src', url);
+      }
+      player.classList.remove('hidden');
+      empty.classList.add('hidden');
+      const title = name || decodeURIComponent(url.split('/').pop() || '');
+      document.getElementById('active-video-name').textContent = title;
+      renderVideosList();
+    }
+
+    async function loadSpecs() {
+      const res = await fetch('/api/specs');
+      const data = await res.json();
+      document.getElementById('spec-rules').value = data.videoRules || '';
+      currentContract = data.workContract || {};
+      document.getElementById('wc-primary').value = currentContract.primaryModel || 'gemini-3-flash-preview';
+      document.getElementById('wc-fallback').value = currentContract.fallbackModel || 'gemini-2.5-flash';
+      document.getElementById('wc-voice').value = currentContract.ttsVoice || 'vi-VN-NamMinhNeural';
+      document.getElementById('wc-rate').value = currentContract.ttsRate || '+15%';
+      document.getElementById('wc-stdev').value = currentContract.thresholds?.minColorStdDev ?? 15;
+      document.getElementById('wc-retries').value = currentContract.thresholds?.maxRetries ?? 3;
+      document.getElementById('wc-json').value = JSON.stringify(currentContract, null, 2);
+      updateRulesWordCount();
+      const es = data.envStatus || {};
+      const badges = [
+        ['9Router', es.hasNineRouter],
+        ['Gemini API', es.hasGeminiKey],
+        ['Token Router', es.hasTokenRouter],
+        ['Cloudflare AI (Ảnh)', es.hasCloudflare],
+        ['Pollinations Key', es.hasPollinationsKey],
+        ['Local TTS', es.hasLocalTts],
+      ];
+      document.getElementById('env-status-pills').innerHTML = badges
+        .map(([label, ok]) => `<span class="px-2.5 py-1 rounded-full border ${ok ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25' : 'bg-zinc-900 text-zinc-500 border-white/[0.06]'}">${ok ? '✓ ' : '○ '}${label}</span>`)
+        .join('');
+    }
+
+    async function saveEnvKeys() {
+      const payload = {
+        NINEROUTER_API_KEY: document.getElementById('env-9router-key').value,
+        CF_ACCOUNT_ID: document.getElementById('env-cf-id').value,
+        CF_API_TOKEN: document.getElementById('env-cf-token').value,
+        GEMINI_API_KEY: document.getElementById('env-gemini-key').value,
+        POLLINATIONS_API_KEY: document.getElementById('env-poll-key').value,
+        LOCAL_TTS_URL: document.getElementById('env-local-tts').value,
+      };
+      const res = await fetch('/api/env', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Không thể lưu .env.', 'err');
+        return;
+      }
+      ['env-9router-key', 'env-cf-id', 'env-cf-token', 'env-gemini-key', 'env-poll-key'].forEach((id) => {
+        document.getElementById(id).value = '';
+      });
+      showToast(`Đã lưu ${data.updated.length} khóa vào .env.`, 'ok');
+      await loadSpecs();
+    }
+
+    function updateRulesWordCount() {
+      const val = document.getElementById('spec-rules').value.trim();
+      const count = val ? val.split(/\s+/).filter(Boolean).length : 0;
+      const badge = document.getElementById('rules-word-badge');
+      badge.textContent = `${count} / 120 từ`;
+      badge.className = count < 120
+        ? 'tabular px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/25'
+        : 'tabular px-2.5 py-0.5 rounded-full text-xs font-mono bg-rose-500/15 text-rose-300 border border-rose-500/25';
+    }
+
+    function syncContractJsonFromForm() {
+      try {
+        const parsed = JSON.parse(document.getElementById('wc-json').value || '{}');
+        parsed.primaryModel = document.getElementById('wc-primary').value;
+        parsed.fallbackModel = document.getElementById('wc-fallback').value;
+        parsed.ttsVoice = document.getElementById('wc-voice').value;
+        parsed.ttsRate = document.getElementById('wc-rate').value;
+        parsed.thresholds = parsed.thresholds || {};
+        parsed.thresholds.minColorStdDev = Number(document.getElementById('wc-stdev').value || 15);
+        parsed.thresholds.maxRetries = Number(document.getElementById('wc-retries').value || 3);
+        document.getElementById('wc-json').value = JSON.stringify(parsed, null, 2);
+      } catch (_) {
+        // Keep raw JSON editable while user is typing
+      }
+    }
+
+    async function saveSpecs() {
+      const videoRules = document.getElementById('spec-rules').value;
+      const workContract = document.getElementById('wc-json').value;
+      const res = await fetch('/api/specs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ videoRules, workContract }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Không thể lưu cấu hình.', 'err');
+        return;
+      }
+      showToast(`Đã lưu cấu hình (${data.wordCount} từ trong video_rules.md).`, 'ok');
+      await loadSpecs();
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadHealth(false), loadLedger(), loadVideos(), loadSpecs()]);
+    }
+
+    (async () => {
+      await refreshAll();
+      const healthRes = await fetch('/api/health').then((r) => r.json()).catch(() => null);
+      if (healthRes && healthRes.health && healthRes.health.exitCode === 1) {
+        switchTab('tab-onboarding');
+      } else {
+        switchTab('tab-studio');
+      }
+    })();
+  </script>
+</body>
+</html>

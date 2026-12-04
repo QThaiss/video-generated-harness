@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Environment secrets
+.env
+
+# Generated runtime assets & video outputs
+public/temp/
+public/work/
+public/bgm.mp3
+_tmp/
+out/*.mp4
+
+# Harness state & cache files
+state/current_run.json
+state/acceptance_ledger.json
+state/script_cache.json

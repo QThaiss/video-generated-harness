@@ -1,0 +1,16 @@
+{
+  "primaryModel": "cx/gpt-6-luna",
+  "fallbackModel": "ag/gemini-4-hydrogen",
+  "ttsVoice": "vi-VN-NamMinhNeural",
+  "ttsRate": "+15%",
+  "imageModels": [
+    "flux",
+    "turbo"
+  ],
+  "thresholds": {
+    "minImageBytes": 15360,
+    "minColorStdDev": 15,
+    "minAudioSec": 0.5,
+    "maxRetries": 3
+  }
+}
